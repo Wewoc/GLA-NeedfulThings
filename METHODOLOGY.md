@@ -345,10 +345,26 @@ requirement plus 1 per changed source file, at least 8, at most 40), and returns
 the traffic light. Not proven means not fulfilled. It blocks nothing; the owner
 decides.
 
+**Documentation audit (on request).** A read-only auditor that wrote neither
+the code nor the documents compares documentation with code. It runs only on
+the owner's order and in one of two modes. After the documentation round of a
+unit (`round-end`), it checks that every document the implementation audit
+listed was updated correctly and finds documents outside that list that still
+state a name or value the unit changed. On its own (`sweep`), it takes one
+segment at a time (code, reference documents, README section and prose in code)
+and compares each statement with the code. Every statement it checks is a claim
+with evidence on both sides, marked MATCH, DRIFT, UNKNOWN or N/A; not proven is
+never MATCH. It also finds facts written by hand in more than one place. Which
+document owns a fact is the project's decision, kept in an ownership map: a
+repeat the map allows is fine, a repeat it does not allow is a finding, and
+without a map entry a repeat is only an observation. It proposes corrected text
+but edits nothing, and it blocks nothing; the owner decides.
+
 Who runs when: the concept reviewer on the owner's order, before a plan; the
 plan reviewer for critical changes, before Build; the verifier for critical
 changes, after each step; the implementation auditor at the end of a unit,
-before the documentation round.
+before the documentation round; the documentation auditor on the owner's order,
+after the documentation round or for one segment at a time.
 
 #### Worked example (CLI mode)
 
