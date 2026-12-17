@@ -240,6 +240,49 @@ report and the owner's confirmation" is a project rule.
 - The auditor has Bash to run tests, so "changes nothing" is an instruction, not
   a tool-enforced gate; its Side effects field makes violations visible.
 
+## Documentation audit (on request)
+
+An independent auditor checks documentation against code. It runs only when
+the owner orders it, never on your own initiative and never as a gate. The
+project's own instructions say whether and when to order it; this skill defines
+only the mechanics. It has two modes of one agent:
+
+- `round-end`: after the documentation round of a build unit. It checks that
+  every document on the "Documents affected" list of the implementation audit
+  was updated correctly, and finds documents outside that list that still state
+  a name or value the unit changed or removed.
+- `sweep`: one segment (code, its reference documents, its README section and
+  the prose in code), with no change as trigger. It compares each statement with
+  the code, and finds facts repeated by hand in more than one place.
+
+- **Briefing.** Use the `doc-auditor` agent (template: `agents/doc-auditor.md`;
+  without it, a general-purpose subagent with the same rules). Name the mode.
+  For `round-end` give the diff or change record of the unit, the file list, the
+  "Documents affected" list as a claim, and the documents changed in the round.
+  For `sweep` give the segment, or an explicit list of code paths and
+  documents. In both modes give the ownership map, the reports of mechanical
+  drift tools and the project rules, if you have them — not your own assessment.
+- **Return.** Claims with evidence on both sides (document and code), each MATCH,
+  DRIFT, UNKNOWN or N/A, a traffic light, findings with a proposed correction
+  text, and repeats classified as allowed, generated, unowned or observation.
+- **Which document owns a fact is a project decision.** The auditor decides
+  nothing about it. Without an ownership-map entry a repeat is an observation
+  and an open question for the owner, never a finding.
+- **At most two runs per scope.** The second run follows the owner's answers and
+  the corrections the owner confirmed. A `none` verdict (incomplete briefing, or
+  scope too large) is not a run; if it returns `none` twice, stop and tell the
+  owner. A sweep covers one segment per run and says nothing about the rest of
+  the repository.
+- **You hand the owner the report.** Corrections go through the regular process
+  (Build, Correction), never from the auditor; its proposed text is a
+  suggestion. A repeat is resolved by pointing to the owner, not by editing the
+  copies in parallel. The verdict is information, not approval.
+- Record the mode, scope, verdict, statistics and findings in the change
+  journal.
+- The auditor has Bash to run approved check tools, so "changes nothing" is an
+  instruction, not a tool-enforced gate; its Side effects field makes violations
+  visible.
+
 ## Ownership and audit lens
 
 - **Single Owner.** Each piece of state (a file, a config value, a section of a
@@ -274,7 +317,8 @@ evaluate each one on its merits.
 Match the effort to the project: for small personal scripts a short summary or
 changelog line is enough; for larger or shared projects document every
 non-trivial change at the point it is made, and treat drift between docs and
-code as a defect, not cosmetic debt.
+code as a defect, not cosmetic debt. For larger projects the owner can order
+an independent documentation audit (see "Documentation audit (on request)").
 
 ## Precedence
 
